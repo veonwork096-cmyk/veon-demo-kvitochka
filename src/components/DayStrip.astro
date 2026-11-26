@@ -1,0 +1,117 @@
+---
+// Стрічка дня — signature component (design/concept.md §5 «Ключові компоненти»).
+// Static and complete without JS; src/scripts/daystrip.ts adds the «Зараз» marker (Europe/Kyiv) and the fill up to the current hour.
+interface Segment { from: number; to: number; kind: "free" | "paid" | "managers"; label?: string; }
+interface Props {
+  segments: Segment[];
+  caption: string;
+  tone?: "light" | "evening";
+  size?: "md" | "lg" | "sm";
+  from?: number;
+  to?: number;
+  id?: string;
+}
+const { segments, caption, tone = "light", size = "md", from = 6, to = 23, id } = Astro.props;
+const span = to - from;
+const pct = (h: number) => `${(h / span) * 100}%`;
+const hours = Array.from({ length: span + 1 }, (_, i) => from + i);
+const major = new Set([6, 9, 12, 15, 18, 21, 23]);
+---
+<figure class:list={["strip", `strip--${tone}`, `strip--${size}`]} data-strip data-from={from} data-to={to} id={id}>
+  <div class="strip__nowrow">
+    <p class="strip__now" role="status" aria-live="polite"><span class="strip__now-text"></span></p>
+  </div>
+  <div class="strip__track" aria-hidden="true">
+    {segments.map((s) => (
+      <span
+        class:list={["strip__seg", `is-${s.kind}`, { "is-narrow": s.to - s.from < 2 }]}
+        style={`left:${pct(s.from - from)};width:${pct(s.to - s.from)}`}
+      >{s.label && <span class="strip__seglabel">{s.label}</span>}</span>
+    ))}
+  </div>
+  <div class="strip__progress" aria-hidden="true"><span></span></div>
+  <ol class="strip__hours" aria-label="Години доби">
+    {hours.map((h) => (
+      <li class:list={["strip__hour", { "is-minor": !major.has(h) }]} style={`left:${pct(h - from)}`}>{h}<span class="strip__mm">:00</span></li>
+    ))}
+  </ol>
+  <figcaption class="strip__caption">{caption}</figcaption>
+</figure>
+
+<style>
+  .strip {
+    --strip-text: var(--color-text);
+    --strip-muted: var(--color-muted);
+    --strip-free: var(--color-brand);
+    --strip-on-free: var(--color-on-accent);
+    --strip-paid: var(--color-coral);
+    --strip-on-paid: var(--color-text);
+    --strip-base: var(--color-surface);
+    --strip-now: var(--color-accent);
+    --track-h: 30px;
+    margin: 0;
+    position: relative;
+    color: var(--strip-text);
+  }
+  .strip--lg { --track-h: 44px; }
+  .strip--sm { --track-h: 26px; }
+  .strip--evening {
+    --strip-text: var(--color-on-evening);
+    --strip-muted: var(--color-on-evening-muted);
+    --strip-free: var(--color-teal-light);
+    --strip-on-free: var(--color-text);
+    --strip-now: var(--color-coral);
+  }
+
+  /* «Зараз» row: takes space only when scripting runs */
+  .strip__nowrow { position: relative; height: 0; }
+  :global(.js) .strip__nowrow { height: 2.1rem; }
+  .strip__now { position: absolute; left: var(--now-pos, 0%); top: 0; margin: 0; display: none; pointer-events: none; height: calc(2.1rem + var(--track-h) + 8px); }
+  :global(.js) .strip.has-now .strip__now { display: block; opacity: 0; transition: opacity var(--dur-fast) var(--ease-out) calc(var(--dur-strip) - 150ms); }
+  :global(.js) .strip.is-on .strip__now { opacity: 1; }
+  .strip__now::after { content: ""; position: absolute; left: -1px; top: 1.6rem; bottom: 0; width: 2px; background: var(--strip-now); }
+  .strip__now-text {
+    position: absolute; top: 0; left: 0; transform: translateX(-50%); white-space: nowrap;
+    font-size: var(--fs-14); font-weight: 600; line-height: 1.6rem; padding: 0 var(--s-2); border-radius: var(--radius-pill);
+    color: var(--color-on-accent); background: var(--color-accent);
+  }
+  .strip--evening .strip__now-text { background: var(--color-coral); color: var(--color-text); }
+  .strip[data-align="start"] .strip__now-text { transform: translateX(-10px); }
+  .strip[data-align="end"] .strip__now-text { transform: translateX(calc(-100% + 10px)); }
+
+  .strip__track { position: relative; height: var(--track-h); border-radius: var(--radius-pill); background: var(--strip-base); overflow: hidden; }
+  .strip__seg { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; overflow: hidden; }
+  .strip__seg.is-free, .strip__seg.is-managers { background: var(--strip-free); color: var(--strip-on-free); }
+  .strip__seg.is-paid { background: var(--strip-paid); color: var(--strip-on-paid); justify-content: center; }
+  .strip__seglabel { padding-inline: var(--s-3); font-size: var(--fs-14); font-weight: 600; white-space: nowrap; line-height: 1; }
+  .strip__seg.is-paid .strip__seglabel { padding-inline: var(--s-1); font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums lining-nums; }
+  .strip__seg.is-narrow .strip__seglabel { display: none; }
+  .strip--lg .strip__seglabel { font-size: var(--fs-17); }
+
+  .strip__progress { position: relative; height: 4px; margin-top: 4px; border-radius: var(--radius-pill); overflow: hidden; }
+  .strip__progress span {
+    position: absolute; inset: 0; background: var(--strip-now); transform-origin: left center; transform: scaleX(0);
+    transition: transform var(--dur-strip) var(--ease-out);
+  }
+  :global(.js) .strip.is-on .strip__progress span { transform: scaleX(var(--now-frac, 0)); }
+
+  .strip__hours {
+    position: relative; list-style: none; margin: var(--s-2) 0 0; padding: 0; height: 1.5em;
+    font-family: var(--font-display); font-variant-numeric: tabular-nums lining-nums; font-size: var(--fs-14);
+    color: var(--strip-muted);
+  }
+  .strip__hour { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+  .strip__hour:first-child { transform: none; }
+  .strip__hour:last-child { transform: translateX(-100%); }
+  .strip__hour.is-minor, .strip__mm { display: none; }
+  .strip__caption { margin-top: var(--s-3); font-size: var(--fs-14); color: var(--strip-muted); max-width: 62ch; }
+
+  @media (min-width: 1024px) {
+    .strip__hour.is-minor, .strip__mm { display: inline; }
+    .strip__seg.is-narrow .strip__seglabel { display: inline; }
+    .strip--sm .strip__hour.is-minor, .strip--sm .strip__mm { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .strip__progress span, :global(.js) .strip.has-now .strip__now { transition: none; }
+  }
+</style>

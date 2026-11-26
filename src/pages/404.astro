@@ -1,0 +1,23 @@
+---
+import Base from "../layouts/Base.astro";
+import "../styles/site.css";
+import { contacts } from "../data/site";
+---
+<Base lang="uk" title="Сторінку не знайдено | Квіточка" description="Такої сторінки немає. Перейдіть на головну Квіточки або зателефонуйте нам.">
+  <section class="nf container">
+    <h1>Такої сторінки немає</h1>
+    <p>Можливо, посилання застаріло. Букети, умови доставки й контакти — на головній.</p>
+    <div class="nf__actions">
+      <a class="btn btn--primary" href="/">На головну</a>
+      <a class="btn btn--outline" href={contacts.phoneMain.href}>{contacts.phoneMain.label}</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { padding-block: var(--s-9); display: grid; gap: var(--s-4); max-width: 40rem; }
+  .nf h1 { font-size: var(--fs-h2); line-height: 1.1; text-wrap: balance; }
+  .nf p { color: var(--color-muted); }
+  .nf__actions .btn { white-space: nowrap; }
+  .nf__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-3); }
+</style>

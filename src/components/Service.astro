@@ -1,0 +1,66 @@
+---
+import Section from "./Section.astro";
+// «Що можна попросити» as a messenger-style exchange. Answers only from facts: C-006, C-020, C-021,
+// and the courier note from audit/screens/uk-desktop-scroll-1.jpg. No names, avatars or times: not an imitation of a real chat.
+const pairs = [
+  { q: "Я не в Києві. Як оплатити?", a: "Карткою Visa або Mastercard онлайн через WayForPay, переказом на рахунок, під час отримання або безготівковим рахунком для юридичних осіб." },
+  { q: "Як я дізнаюся, що квіти вручили?", a: "Надішлемо фотозвіт про вручення." },
+  { q: "Не знаю точної адреси отримувача.", a: "Доставимо за номером телефону отримувача: кур’єр зателефонує й узгодить місце вручення. Можна також доставити за ніком в Instagram." },
+  { q: "Хочу зробити сюрприз і не називати себе.", a: "Є анонімна доставка і доставка-сюрприз." },
+  { q: "Я постійний клієнт. А військовим є знижка?", a: "Так, знижки військовослужбовцям і постійним клієнтам. Купон дає менеджер." },
+];
+---
+<Section id="service" rec="R-109" class="service section">
+  <div class="container service__in">
+    <div class="service__head">
+      <h2>Не поруч? Вручимо й надішлемо фото</h2>
+      <p class="section__lead">Що найчастіше уточнюють, коли замовляють квіти для когось у Києві.</p>
+    </div>
+    <ol class="talk" data-reveal>
+      {pairs.map((p, i) => (
+        <li class="talk__pair">
+          <h3 class="talk__q bubble" style={`--i:${i * 2}`}>{p.q}</h3>
+          <p class="talk__a bubble" style={`--i:${i * 2 + 1}`}>{p.a}</p>
+        </li>
+      ))}
+    </ol>
+    <div class="service__cta">
+      <a class="btn btn--primary" href="#contacts" data-order data-rec="R-104">Продовжити в месенджері</a>
+      <p class="service__note">Менеджери відповідають щодня з 6:00 до 21:00</p>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .service__in { max-width: calc(640px + 2 * var(--space)); }
+  .service__head { display: grid; gap: var(--s-4); margin-bottom: var(--s-7); }
+  .talk { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-5); }
+  .talk__pair { display: grid; gap: var(--s-2); }
+  .talk__q, .talk__a { max-width: 85%; padding: var(--s-3) var(--s-4); font-size: var(--fs-17); line-height: 1.5; }
+  .talk__q {
+    justify-self: end; font-family: var(--font-body); font-weight: 600;
+    background: var(--color-surface); border-radius: var(--radius-lg) var(--radius-lg) var(--s-1) var(--radius-lg);
+  }
+  .talk__a {
+    justify-self: start; background: var(--color-bg); border: var(--line) solid var(--color-line);
+    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--s-1);
+  }
+  .service__cta { margin-top: var(--s-7); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); }
+  .service__note { color: var(--color-muted); font-size: var(--fs-14); }
+
+  /* bubbles appear one by one, like messages, once (reveal.ts adds .is-visible to the list) */
+  :global(.js) .talk[data-reveal]:not(.is-visible) { opacity: 1; transform: none; }
+  .bubble { --step: 120ms; transition: opacity var(--dur-card) var(--ease-out), transform var(--dur-card) var(--ease-out); transition-delay: calc(var(--i) * var(--step)); }
+  @media (max-width: 767px) {
+    .talk__q, .talk__a { max-width: 92%; }
+    .bubble { --step: 80ms; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bubble { transition: none; }
+  }
+  @media (min-width: 1024px) {
+    .service__in { max-width: var(--container); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--gap); }
+    .service__head { grid-column: 1; align-self: start; position: sticky; top: calc(var(--header-h) + var(--s-6)); padding-right: var(--s-7); }
+    .talk, .service__cta { grid-column: 2; max-width: 640px; }
+  }
+</style>

@@ -1,0 +1,76 @@
+---
+import Icon from "./Icon.astro";
+import { contacts } from "../data/site";
+// Channel chooser (ux/demo-home.md §7): bottom sheet on phones, centred panel on desktop. Opened by [data-order] links
+// (src/scripts/order.ts); without JS those links simply lead to #contacts. Only real channels from client.json.
+---
+<dialog class="sheet" id="channels" aria-labelledby="sheet-title" data-sheet data-rec="R-104">
+  <div class="sheet__in">
+    <div class="sheet__top">
+      <h2 class="sheet__title" id="sheet-title" data-sheet-title>Написати менеджеру</h2>
+      <button class="sheet__close" type="button" data-sheet-close><Icon name="close" /><span class="visually-hidden">Закрити</span></button>
+    </div>
+    <div class="sheet__item" data-sheet-item hidden>
+      <p class="sheet__name" data-sheet-name></p>
+      <button class="sheet__copy" type="button" data-sheet-copy><Icon name="copy" size={18} /><span data-sheet-copy-label>Скопіювати назву</span></button>
+      <p class="visually-hidden" role="status" data-sheet-copied></p>
+    </div>
+    <ul class="sheet__list">
+      <li><a class="sheet__ch is-main" href={contacts.viber} data-ch="viber"><span>Viber</span><span class="num">{contacts.phoneMain.label}</span></a></li>
+      <li><a class="sheet__ch" href={contacts.whatsapp} data-ch="whatsapp" rel="noopener" target="_blank"><span>WhatsApp</span><span class="sheet__hint">з готовим текстом</span></a></li>
+      <li><a class="sheet__ch" href={contacts.telegram} data-ch="telegram" rel="noopener" target="_blank"><span>Telegram</span><span class="sheet__hint">Kvitochka_kyiv_flower_delivery</span></a></li>
+      <li><a class="sheet__ch" href={contacts.phoneMain.href}><span>Подзвонити</span><span class="num">{contacts.phoneMain.label}</span></a></li>
+      <li><a class="sheet__ch" href={`mailto:${contacts.email}`} data-ch="mail"><span>E-mail</span><span class="sheet__hint">{contacts.email}</span></a></li>
+    </ul>
+    <p class="sheet__note">Viber на комп’ютері відкриється, якщо застосунок установлено; номер для Viber і WhatsApp — {contacts.phoneMain.label}. Менеджери відповідають щодня з 6:00 до 21:00.</p>
+  </div>
+</dialog>
+
+<style>
+  .sheet {
+    margin: auto auto 0; padding: 0; border: 0; width: 100%; max-width: 100%; max-height: 92dvh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--color-bg); color: var(--color-text);
+  }
+  .sheet::backdrop { background: var(--color-scrim); }
+  .sheet[open] { animation: sheet-up var(--dur-sheet) var(--ease-out); }
+  @keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .sheet__in { padding: var(--s-5) var(--space) calc(var(--s-5) + env(safe-area-inset-bottom)); display: grid; gap: var(--s-4); }
+  .sheet__top { display: flex; align-items: start; justify-content: space-between; gap: var(--s-3); }
+  .sheet__title { font-family: var(--font-display); font-size: var(--fs-26); line-height: 1.2; }
+  .sheet__close {
+    flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
+    border-radius: var(--radius-pill); border: var(--line) solid var(--color-line); background: none; color: var(--color-text); cursor: pointer;
+  }
+  .sheet__close:hover { border-color: var(--color-text); }
+  .sheet__item { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); padding: var(--s-3) var(--s-4); background: var(--color-surface); border-radius: var(--radius); }
+  .sheet__item[hidden] { display: none; }
+  .sheet__name { font-weight: 600; flex: 1 1 12rem; }
+  .sheet__copy {
+    display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; padding: 0 var(--s-3);
+    border-radius: var(--radius-pill); border: var(--line) solid var(--color-text); background: var(--color-bg); color: var(--color-text);
+    font: 600 var(--fs-14)/1 var(--font-body); cursor: pointer;
+  }
+  .sheet__copy:hover { background: var(--color-text); color: var(--color-bg); }
+  .sheet__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+  .sheet__ch {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 52px; padding: 0 var(--s-4);
+    border-radius: var(--radius); border: var(--line) solid var(--color-line); color: var(--color-text); text-decoration: none; font-weight: 600;
+    transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+  }
+  .sheet__ch:hover { border-color: var(--color-text); background: var(--color-surface); }
+  .sheet__ch.is-main { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
+  .sheet__ch.is-main:hover { background: var(--color-accent-hover); }
+  .sheet__ch .num { font-weight: 500; }
+  .sheet__hint { font-weight: 400; font-size: var(--fs-14); color: var(--color-muted); overflow-wrap: anywhere; text-align: right; }
+  .sheet__note { font-size: var(--fs-14); color: var(--color-muted); }
+
+  @media (min-width: 768px) {
+    .sheet { margin: auto; width: min(480px, 100% - 2 * var(--space)); border-radius: var(--radius-lg); }
+    .sheet[open] { animation: sheet-fade 180ms var(--ease-out); }
+    .sheet__in { padding: var(--s-6); }
+  }
+  @keyframes sheet-fade { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .sheet[open] { animation: none; }
+  }
+</style>

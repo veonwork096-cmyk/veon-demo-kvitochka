@@ -1,0 +1,64 @@
+---
+import Section from "./Section.astro";
+import DayStrip from "./DayStrip.astro";
+import FutureLink from "./FutureLink.astro";
+import { deliveryRows, formatPrice, FUTURE } from "../data/site";
+// C-019 and company.contacts.hours. The evening surface is the one declared surface of the page.
+---
+<Section id="delivery" rec="R-108" class="delivery on-evening">
+  <div class="container">
+    <div class="section__head delivery__head">
+      <h2>Безкоштовно з&nbsp;9:00 до&nbsp;22:00</h2>
+      <p class="delivery__lead">Доставляємо по Києву, передмістю та області щодня з 6:00 до 23:00. Замовити на сайті можна цілодобово, менеджери обробляють заявки з 6:00 до 21:00.</p>
+    </div>
+
+    <DayStrip
+      tone="evening"
+      size="lg"
+      caption="Безкоштовна доставка по Києву — без точного часу. Рано (6:00–9:00) і пізно (22:00–23:00) — 350 грн."
+      segments={[
+        { from: 6, to: 9, kind: "paid", label: "350 грн" },
+        { from: 9, to: 22, kind: "free", label: "безкоштовно по Києву" },
+        { from: 22, to: 23, kind: "paid", label: "350 грн" },
+      ]}
+    />
+
+    <div class="delivery__table">
+      <table>
+        <caption>Інші варіанти доставки</caption>
+        <thead>
+          <tr><th scope="col">Вид доставки</th><th scope="col">Ціна</th></tr>
+        </thead>
+        <tbody>
+          {deliveryRows.map((r) => (
+            <tr><th scope="row">{r.what}</th><td class="num">{formatPrice(r.price)}&nbsp;грн</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="delivery__more"><FutureLink note={FUTURE}>Усі умови доставки й оплати</FutureLink></p>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .delivery { background: var(--color-evening); color: var(--color-on-evening); }
+  .delivery__lead { color: var(--color-on-evening-muted); max-width: 52ch; }
+  .delivery__head { margin-bottom: var(--s-7); }
+
+  .delivery__table { margin-top: var(--s-7); display: grid; gap: var(--s-5); }
+  table { width: 100%; border-collapse: collapse; }
+  caption { text-align: left; font-family: var(--font-display); font-size: var(--fs-26); font-weight: 600; padding-bottom: var(--s-3); }
+  thead th { font-size: var(--fs-14); font-weight: 500; color: var(--color-on-evening-muted); text-align: left; padding: 0 0 var(--s-2); }
+  thead th:last-child { text-align: right; }
+  tbody th, tbody td { padding: var(--s-4) 0; border-top: var(--line) solid var(--color-evening-tint-strong); vertical-align: baseline; }
+  tbody th { font-weight: 400; text-align: left; padding-right: var(--s-4); }
+  tbody td { text-align: right; font-size: var(--fs-26); font-weight: 500; white-space: nowrap; }
+  .delivery__more :global(.future-link) { color: var(--color-on-evening-muted); }
+  .delivery__more :global(.future-link:hover) { color: var(--color-on-evening); }
+  .delivery__more :global(.future-link__note) { background: var(--color-on-evening); color: var(--color-text); }
+
+  @media (min-width: 1024px) {
+    .delivery__table { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--gap); align-items: end; }
+    .delivery__more { padding-bottom: var(--s-4); padding-left: var(--s-7); }
+  }
+</style>

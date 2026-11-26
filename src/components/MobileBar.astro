@@ -1,0 +1,38 @@
+---
+import Icon from "./Icon.astro";
+import { contacts } from "../data/site";
+// Bottom action bar, mobile only (R-103, R-104): replaces the floating chat button; the page has bottom padding of the same height.
+---
+<nav class="bar" aria-label="Швидкий зв’язок" data-rec="R-103,R-104">
+  <a class="bar__btn bar__call" href={contacts.phoneMain.href}><Icon name="phone" /><span>Подзвонити</span></a>
+  <a class="bar__btn bar__write" href="#contacts" data-order><Icon name="chat" /><span>Написати</span></a>
+  <p class="bar__note" data-managers-note>Менеджери 6:00–21:00</p>
+</nav>
+
+<style>
+  .bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-2);
+    padding: var(--s-2) var(--space) calc(var(--s-2) + env(safe-area-inset-bottom));
+    transition: transform var(--dur-sheet) var(--ease-out), visibility var(--dur-sheet);
+    background: var(--color-bg); border-top: var(--line) solid var(--color-line);
+  }
+  .bar__btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); min-height: 44px;
+    border-radius: var(--radius-pill); font: 600 1rem/1 var(--font-body); text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease-out), transform 120ms var(--ease-out);
+  }
+  .bar__btn:active { transform: scale(0.98); }
+  .bar__call { border: var(--line-strong) solid var(--color-text); color: var(--color-text); }
+  .bar__call:hover { background: var(--color-surface); }
+  .bar__write { background: var(--color-accent); color: var(--color-accent-ink); }
+  .bar__write:hover { background: var(--color-accent-hover); }
+  .bar__note { grid-column: 1 / -1; text-align: center; font-size: var(--fs-14); color: var(--color-muted); line-height: 1.2; }
+  @media (min-width: 1024px) {
+    .bar { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bar { transition: none; }
+    .bar__btn:active { transform: none; }
+  }
+</style>

@@ -1,0 +1,121 @@
+/* Hallmark · shape: storefront homepage · genre: modern-minimal · theme: custom · job: buy · idea: "Доба Квіточки 6:00–23:00: шкала київського дня веде сторінку, букети — у руках" · vibe: "світанкова точність, букет у руках, бірюзовий вечір"
+ * paper: #FCFAFA · accent: #B42D57 · display: Piazzolla · body: Golos Text · hero: H1 з годинами, Стрічка дня із позначкою «зараз», перший ряд букетів під нею · nav: sticky bar with anchors, phone as text, one rose order button; mobile bottom action bar · footer: light surface, channels then anchors then future pages then socials · imagery: client photos · signature: Стрічка київського дня 6→23 з позначкою «зараз»
+ * axes: light/roman-serif/chromatic-rose · posture: committed; вечірня поверхня #0F3539 — заявлена поверхня блоку доставки й меню, не акцент · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, a single signature (the day strip) is reused in hero, delivery and contacts so the idea carries the page */
+/* Hallmark · waive 59 · hero to catalog gap 56px at 1440, other gaps 112px+ · concept and anatomy buy: the first bouquet row starts on the first screen under the hero (R-102) */
+/* Hallmark · waive 44c · hero content ends at 547px of 900 at 1440, catalog heading, chips and the first photo row start on the first screen at 787px · concept and anatomy buy: the product row is the hero visual (R-102), the hero is kept compact on purpose */
+/* Hallmark · waive 42 · footer has a brand column and three short link columns · shape is named in the stamp (channels, anchors, future pages, socials on a light surface), as the concept asks */
+/* Hallmark · waive 71 · card name sits 12px under its photo, the space under it is the auto margin that aligns prices across a row · the name belongs to the photo, prices line up */
+/* Hallmark · answered F4 · the coral fill appears only on the evening surface (mobile menu), where the rose fill would lose contrast; one filled primary per surface */
+/* Hallmark · answered F25 · the hero strip caption is cut on phones to keep bouquets on the first screen; the same facts are in the strip labels and in the delivery block */
+/* Client design tokens: only from design/concept.md (veon-concept: colors, fonts). */
+@font-face {
+  font-family: "Piazzolla";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/piazzolla-cyrillic-opsz-normal.woff2") format("woff2-variations");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Piazzolla";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/piazzolla-latin-opsz-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Golos Text";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url("/fonts/golos-text-cyrillic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Golos Text";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url("/fonts/golos-text-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* colour roles */
+  --color-bg: #FCFAFA;
+  --color-surface: #F2ECEE;
+  --color-text: #241A1F;
+  --color-muted: #5F5359;
+  --color-line: #DCD2D6;
+  --color-brand: #1D6870;
+  --color-accent: #B42D57;
+  --color-accent-hover: #951F45;
+  --color-on-accent: #FCFAFA;
+  --color-accent-ink: var(--color-on-accent);
+  --color-evening: #0F3539;
+  --color-on-evening: #F5EFEC;
+  --color-on-evening-muted: #B7CACB;
+  --color-teal-light: #7CC3C9;
+  --color-coral: #F2916F;
+  --color-evening-tint: rgb(245 239 236 / 0.1);
+  --color-evening-tint-strong: rgb(245 239 236 / 0.2);
+  --color-focus: var(--color-brand);
+  --color-scrim: rgb(36 26 31 / 0.48);
+
+  /* type */
+  --font-display: "Piazzolla", Georgia, "Times New Roman", serif;
+  --font-body: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs-14: 0.875rem;
+  --fs-17: 1.0625rem;
+  --fs-21: 1.3125rem;
+  --fs-26: 1.625rem;
+  --fs-33: 2.0625rem;
+  --fs-42: 2.625rem;
+  --fs-h2: clamp(2rem, 1.4rem + 2.2vw, 3.25rem);
+  --fs-h1: clamp(2.5rem, 1.2rem + 4.6vw, 5.25rem);
+
+  /* space (4/8 rhythm) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 128px;
+  --space: 20px;
+  --gap: 16px;
+  --container: 1320px;
+  --section-y: 64px;
+
+  /* shape */
+  --radius: 6px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+  --line: 1px;
+  --line-strong: 1.5px;
+  --tap: 48px;
+
+  /* chrome */
+  --header-h: 60px;
+  --bar-h: 80px;
+
+  /* motion */
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+  --dur: 600ms;
+  --dur-fast: 200ms;
+  --dur-card: 300ms;
+  --dur-strip: 800ms;
+  --dur-sheet: 280ms;
+}
+
+@media (min-width: 768px) {
+  :root { --space: 32px; --gap: 24px; --section-y: 96px; }
+}
+@media (min-width: 1024px) {
+  :root { --space: 40px; --header-h: 72px; --section-y: 112px; }
+}

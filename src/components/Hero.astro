@@ -1,0 +1,53 @@
+---
+import Section from "./Section.astro";
+import DayStrip from "./DayStrip.astro";
+// H1 — exactly the veon-concept h1; subline — C-019, C-021.
+---
+<Section id="hero" rec="R-102,R-203,GA-R003,MA-R005" class="hero">
+  <div class="container hero__grid">
+    <h1 class="hero__title">Доставка квітів у Києві з 6:00 до 23:00</h1>
+    <div class="hero__side">
+      <p class="hero__sub">Безкоштовно по місту з 9:00 до 22:00, термінова — за 1–2 години, фотозвіт вручення.</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary hero__cta" href="#catalog" data-rec="R-101">Обрати букет</a>
+        <a class="btn btn--outline hero__write" href="#contacts" data-order>Написати менеджеру</a>
+      </div>
+    </div>
+    <div class="hero__strip">
+      <DayStrip
+        caption="Доставка щодня з 6:00 до 23:00. По Києву з 9:00 до 22:00 — безкоштовно, без точного часу; рано (до 9:00) і пізно (після 22:00) — 350 грн."
+        segments={[
+          { from: 6, to: 9, kind: "paid", label: "350 грн" },
+          { from: 9, to: 22, kind: "free", label: "безкоштовно по Києву" },
+          { from: 22, to: 23, kind: "paid", label: "350 грн" },
+        ]}
+      />
+    </div>
+  </div>
+</Section>
+
+<style>
+  .hero { padding-block: var(--s-5) var(--s-4); }
+  .hero__strip :global(.strip__caption) { display: none; }
+  .hero__grid { display: grid; gap: var(--s-4); }
+  .hero__title { font-size: var(--fs-h1); line-height: 1.04; max-width: 14ch; }
+  .hero__sub { color: var(--color-muted); max-width: 40ch; }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-4); }
+  .hero__cta { flex: 1 1 100%; }
+  .hero__write { display: none; }
+  .hero__strip { margin-top: var(--s-3); }
+
+  @media (min-width: 768px) {
+    .hero { padding-block: var(--s-8) var(--s-6); }
+    .hero__strip :global(.strip__caption) { display: block; }
+    .hero__actions { margin-top: var(--s-5); }
+    .hero__cta { flex: 0 0 auto; }
+    .hero__write { display: inline-flex; }
+  }
+  @media (min-width: 1024px) {
+    .hero__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: 0; align-items: end; }
+    .hero__title { grid-column: 1 / span 8; max-width: none; }
+    .hero__side { grid-column: 9 / span 4; padding-bottom: var(--s-2); }
+    .hero__strip { grid-column: 1 / -1; margin-top: var(--s-7); }
+  }
+</style>

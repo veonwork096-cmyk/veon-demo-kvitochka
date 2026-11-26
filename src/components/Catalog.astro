@@ -1,0 +1,83 @@
+---
+import Section from "./Section.astro";
+import BouquetCard from "./BouquetCard.astro";
+import FutureLink from "./FutureLink.astro";
+import { bouquets, categories, FUTURE } from "../data/site";
+// A chip is shown only if at least one card on the page belongs to it (ux/demo-home.md §7).
+const chips = categories.filter((c) => c.id === "all" || bouquets.some((b) => b.cats.includes(c.id as never)));
+const min = Math.min(...bouquets.map((b) => b.price));
+---
+<Section id="catalog" rec="R-101,R-107,R-112" class="catalog section">
+  <div class="container">
+    <div class="section__head">
+      <h2>Троянди, коробки, кошики — від&nbsp;{min.toLocaleString("uk-UA").replace(/\s/g, " ")}&nbsp;грн</h2>
+      <p class="section__lead">Справжні фото кожного букета. Натисніть «Замовити» — і напишіть менеджеру в зручний месенджер.</p>
+    </div>
+
+    <div class="chips" role="group" aria-label="Фільтр букетів за форматом" data-chips data-rec="R-101">
+      {chips.map((c, i) => (
+        <button type="button" class="chip" data-filter={c.id} aria-pressed={i === 0 ? "true" : "false"}>{c.label}</button>
+      ))}
+    </div>
+    <p class="visually-hidden" role="status" data-filter-status></p>
+
+    <ul class="grid" data-grid>
+      {bouquets.map((b, i) => <BouquetCard item={b} eager={i < 2} />)}
+      <li class="grid__more" data-keep>
+        <p class="grid__more-text">Ще більше троянд від 11 до 301, півонії, коробки й кошики — у каталозі.</p>
+        <FutureLink note={FUTURE} class="grid__more-link">Весь каталог</FutureLink>
+      </li>
+    </ul>
+  </div>
+</Section>
+
+<style>
+  .catalog { padding-top: var(--s-5); }
+  .catalog h2 { overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+  .catalog .section__head { margin-bottom: var(--s-4); }
+  .catalog .section__lead { display: none; }
+  .chips {
+    display: none; gap: var(--s-2); margin: 0 calc(-1 * var(--space)) var(--s-5); padding: 0 var(--space) var(--s-1);
+    overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  :global(.js) .chips { display: flex; }
+  .chip {
+    flex: none; min-height: 44px; padding: 0 var(--s-4); border-radius: var(--radius-pill);
+    border: var(--line) solid var(--color-line); background: var(--color-bg); color: var(--color-text);
+    font: 500 var(--fs-17)/1 var(--font-body); cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  }
+  .chip:hover { border-color: var(--color-text); }
+  .chip[aria-pressed="true"] { background: var(--color-text); border-color: var(--color-text); color: var(--color-bg); }
+
+  .grid {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6) var(--gap);
+    grid-auto-flow: dense;
+  }
+  .grid > :global(.card--big) { grid-column: 1 / -1; }
+  .grid :global(.card) { transition: opacity var(--dur-fast) var(--ease-out); }
+  .grid :global(.card[hidden]) { display: none; }
+
+  .grid__more {
+    grid-column: span 1; align-self: end; display: flex; flex-direction: column; gap: var(--s-3);
+    padding: var(--s-5) 0 0; border-top: var(--line-strong) solid var(--color-text);
+  }
+  .grid__more-text { color: var(--color-muted); max-width: 32ch; }
+  .grid__more :global(.grid__more-link) { align-self: flex-start; font-family: var(--font-display); font-size: var(--fs-21); color: var(--color-text); }
+
+  @media (min-width: 768px) {
+    .catalog .section__lead { display: block; }
+    .catalog .section__head { margin-bottom: var(--s-6); }
+    .chips { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid > :global(.card--big) { grid-column: span 2; grid-row: span 2; }
+  }
+  @media (min-width: 1024px) {
+    .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gap); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .grid :global(.card) { transition: none; }
+  }
+</style>

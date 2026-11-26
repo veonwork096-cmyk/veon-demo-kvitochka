@@ -1,0 +1,72 @@
+---
+import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
+import Hero from "../components/Hero.astro";
+import Catalog from "../components/Catalog.astro";
+import Delivery from "../components/Delivery.astro";
+import Service from "../components/Service.astro";
+import About from "../components/About.astro";
+import Contacts from "../components/Contacts.astro";
+import Footer from "../components/Footer.astro";
+import MobileBar from "../components/MobileBar.astro";
+import ChannelSheet from "../components/ChannelSheet.astro";
+import { bouquets, contacts } from "../data/site";
+import "../styles/site.css";
+
+// title / description / H1 — design/concept.md «SEO головної» (R-203).
+const title = "Доставка квітів Київ — безкоштовно по місту | Квіточка";
+const description = "Букети троянд 11–301, квіти в капелюшних коробках і кошики з доставкою по Києву з 6:00 до 23:00. Безкоштовно 9:00–22:00, фотозвіт вручення.";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Florist",
+      name: "Квіточка (Kvitochka)",
+      telephone: contacts.phones.map((p) => p.href.replace("tel:", "")),
+      email: contacts.email,
+      address: { "@type": "PostalAddress", streetAddress: "вул. Братська, 5", addressLocality: "Київ", addressCountry: "UA" },
+      areaServed: ["Київ", "Київська область"],
+      openingHoursSpecification: {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+        opens: "06:00",
+        closes: "21:00",
+      },
+    },
+    {
+      "@type": "ItemList",
+      name: "Букети на головній",
+      itemListElement: bouquets.map((b, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        item: { "@type": "Product", name: b.name, offers: { "@type": "Offer", price: b.price, priceCurrency: "UAH" } },
+      })),
+    },
+  ],
+};
+---
+<Base lang="uk" title={title} description={description}>
+  <Fragment slot="head">
+    <link rel="preload" href="/fonts/piazzolla-cyrillic-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+  <Header slot="header" />
+  <Hero />
+  <Catalog />
+  <Delivery />
+  <Service />
+  <About />
+  <Contacts />
+  <Fragment slot="footer">
+    <Footer />
+    <MobileBar />
+    <ChannelSheet />
+  </Fragment>
+</Base>
+
+<script>
+  import "../scripts/daystrip.ts";
+  import "../scripts/ui.ts";
+</script>
